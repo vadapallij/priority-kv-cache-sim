@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>KV Cache Dashboard</title>
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+<body>
+  <h2>Priority KV Cache Dashboard</h2>
+  <div id="chart" style="width:90%;height:500px;"></div>
+  <script>
+    async function fetchData() {
+      let res = await fetch("/metrics.json");
+      return await res.json();
+    }
+
+    async function updateChart() {
+      let data = await fetchData();
+      let stats = data.history;
+      let t = stats.map(d => d.t);
+      Plotly.newPlot('chart', [
+  {x: t, y: stats.map(d => d.used_bytes/1e6), name: 'Used MB', yaxis: 'y1'},
+  {x: t, y: stats.map(d => d.entries), name: 'Entries', yaxis: 'y2'},
+  {x: t, y: stats.map(d => d.evictions), name: 'Evictions', yaxis: 'y2'},
+  {x: t, y: stats.map(d => d.hits), name: 'Hits', yaxis: 'y2'},
+  {x: t, y: stats.map(d => d.misses), name: 'Misses', yaxis: 'y2'}
+], {
+  title: 'Cache Stats Over Time',
+  yaxis: {title: 'Memory (MB)'},
+  yaxis2: {
+    title: 'Counts',
+    overlaying: 'y',
+    side: 'right'
+  }
+});
+    }
+
+    setInterval(updateChart, 2000);
+    updateChart();
+  </script>
+</body>
+</html>

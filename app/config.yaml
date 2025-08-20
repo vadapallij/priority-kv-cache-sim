@@ -1,0 +1,8 @@
+# Capacity in bytes (simulated). Tune to force evictions quickly on small machines.
+capacity_bytes: 64_000_000   # ~61 MB
+default_priorities:
+  base: 50
+  prefill: 40
+  decode: 100
+retention_defaults:
+  duration_ms: 60000
